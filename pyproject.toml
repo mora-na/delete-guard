@@ -1,0 +1,25 @@
+[project]
+name = "delete-guard"
+version = "3.0.0"
+description = "Reversible-only deletion, truncation, and Git-discard PreToolUse guard for Antigravity on macOS, paired with atomic safe-trash/safe-restore CLIs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+include = ["bin/*.py", "tests/*.py", "cli/safe-trash", "cli/safe-restore"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PIE", "RET"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"bin/shell_parser.py" = ["SIM102", "SIM105", "SIM108", "SIM114", "SIM118", "B007", "RET504", "RET505"]
+"bin/script_inspector.py" = ["SIM102", "SIM105", "SIM108", "RET504"]
+"bin/delete_guard.py" = ["SIM105"]
+"cli/safe-trash" = ["SIM105", "UP015"]
+"cli/safe-restore" = ["SIM105", "UP015"]
+"tests/*.py" = ["E402"]

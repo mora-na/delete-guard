@@ -1,0 +1,47 @@
+{
+  "delete-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh ./bin/run_guard.sh cmd",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh ./bin/run_guard.sh write",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "manage_task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh ./bin/run_guard.sh send_input",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "run_workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh ./bin/run_guard.sh workflow",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
