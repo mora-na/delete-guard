@@ -362,16 +362,15 @@ fn handle_workflow(payload: &Value) -> (Decision, String) {
     (dec, summary)
 }
 
-/// Write non-`allow` audit entry to `get_hook_log_dir()/guard.log` using independent `.guard.log.lock`.
-pub fn audit_log(mode: &str, dec: &Decision, summary: &str) {
+/// Write non-`allow` audit entry to `dir/guard.log` using independent `.guard.log.lock`.
+pub fn audit_log_to(dir: &Path, mode: &str, dec: &Decision, summary: &str) {
     if dec.is_allow() {
         return;
     }
-    let dir = dg_paths::get_hook_log_dir();
-    if fs::create_dir_all(&dir).is_err() {
+    if fs::create_dir_all(dir).is_err() {
         return;
     }
-    let _ = dg_macos_fs::chmod_mode(&dir, 0o700);
+    let _ = dg_macos_fs::chmod_mode(dir, 0o700);
     let log_path = dir.join("guard.log");
     let bak_path = dir.join("guard.log.1");
     let lock_path = dir.join(".guard.log.lock");
@@ -416,18 +415,29 @@ pub fn audit_log(mode: &str, dec: &Decision, summary: &str) {
     }
 }
 
+/// Write non-`allow` audit entry to `get_hook_log_dir()/guard.log` using independent `.guard.log.lock`.
+pub fn audit_log(mode: &str, dec: &Decision, summary: &str) {
+    let dir = dg_paths::get_hook_log_dir();
+    audit_log_to(&dir, mode, dec, summary);
+}
+
 /// Evaluate a single hook invocation (mode: `cmd` | `write` | `send_input`/`send-input` | `workflow`).
 pub fn handle_hook(mode: &str, raw_stdin: &str) -> Decision {
+    let dir = dg_paths::get_hook_log_dir();
+    handle_hook_with_log_dir(mode, raw_stdin, Some(&dir))
+}
+
+fn handle_hook_with_log_dir(mode: &str, raw_stdin: &str, log_dir: Option<&Path>) -> Decision {
     let norm_mode = match mode.trim().to_ascii_lowercase().as_str() {
         "send-input" => "send_input",
         other => {
-            return handle_hook_inner(other, raw_stdin);
+            return handle_hook_inner(other, raw_stdin, log_dir);
         }
     };
-    handle_hook_inner(norm_mode, raw_stdin)
+    handle_hook_inner(norm_mode, raw_stdin, log_dir)
 }
 
-fn handle_hook_inner(mode: &str, raw_stdin: &str) -> Decision {
+fn handle_hook_inner(mode: &str, raw_stdin: &str, log_dir: Option<&Path>) -> Decision {
     let payload: Value = if raw_stdin.trim().is_empty() {
         return Decision::ForceAsk(
             "delete-guard: empty hook payload; manual confirmation required".into(),
@@ -457,7 +467,9 @@ fn handle_hook_inner(mode: &str, raw_stdin: &str) -> Decision {
             other.to_string(),
         ),
     };
-    audit_log(mode, &dec, &summary);
+    if let Some(dir) = log_dir {
+        audit_log_to(dir, mode, &dec, &summary);
+    }
     dec
 }
 
@@ -467,24 +479,38 @@ mod tests {
 
     #[test]
     fn fail_closed_on_malformed_inputs() {
-        assert!(handle_hook("cmd", "").is_force_ask());
-        assert!(handle_hook("cmd", "{bad").is_force_ask());
-        assert!(handle_hook("cmd", "[]").is_force_ask());
-        assert!(handle_hook("bogus", r#"{"cwd":"/tmp"}"#).is_force_ask());
+        let log_dir = std::env::temp_dir().join(format!(
+            "dg-hook-t-log-{}-{}",
+            std::process::id(),
+            dg_macos_fs::random_hex(3)
+        ));
+        assert!(handle_hook_with_log_dir("cmd", "", Some(&log_dir)).is_force_ask());
+        assert!(handle_hook_with_log_dir("cmd", "{bad", Some(&log_dir)).is_force_ask());
+        assert!(handle_hook_with_log_dir("cmd", "[]", Some(&log_dir)).is_force_ask());
         assert!(
-            handle_hook("cmd", r#"{"toolCall":{"name":"run_command","args":{}}}"#).is_force_ask()
+            handle_hook_with_log_dir("bogus", r#"{"cwd":"/tmp"}"#, Some(&log_dir)).is_force_ask()
         );
         assert!(
-            handle_hook(
-                "write",
-                r#"{"toolCall":{"name":"write_file","args":{"Content":"x"}}}"#
+            handle_hook_with_log_dir(
+                "cmd",
+                r#"{"toolCall":{"name":"run_command","args":{}}}"#,
+                Some(&log_dir)
             )
             .is_force_ask()
         );
         assert!(
-            handle_hook(
+            handle_hook_with_log_dir(
+                "write",
+                r#"{"toolCall":{"name":"write_file","args":{"Content":"x"}}}"#,
+                Some(&log_dir)
+            )
+            .is_force_ask()
+        );
+        assert!(
+            handle_hook_with_log_dir(
                 "workflow",
-                r#"{"toolCall":{"name":"run_workflow","args":{"Script":42}}}"#
+                r#"{"toolCall":{"name":"run_workflow","args":{"Script":42}}}"#,
+                Some(&log_dir)
             )
             .is_force_ask()
         );
@@ -497,21 +523,23 @@ mod tests {
             std::process::id(),
             dg_macos_fs::random_hex(3)
         ));
+        let log_dir = dir.join("logs");
         fs::create_dir_all(&dir).unwrap();
         let f = dir.join("ne.txt");
         fs::write(&f, "important").unwrap();
         let fp = f.to_string_lossy().into_owned();
 
-        assert!(handle_hook("cmd", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_command", "args": {"CommandLine": "rm -rf foo"}}}).to_string()).is_deny());
-        assert!(handle_hook("cmd", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_command", "args": {"CommandLine": "git status -sb"}}}).to_string()).is_allow());
+        assert!(handle_hook_with_log_dir("cmd", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_command", "args": {"CommandLine": "rm -rf foo"}}}).to_string(), Some(&log_dir)).is_deny());
+        assert!(handle_hook_with_log_dir("cmd", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_command", "args": {"CommandLine": "git status -sb"}}}).to_string(), Some(&log_dir)).is_allow());
         // Omitted Overwrite defaults to overwrite!
-        assert!(handle_hook("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "write_file", "args": {"Path": fp, "Content": ""}}}).to_string()).is_deny());
-        assert!(handle_hook("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "write_file", "args": {"Path": fp, "Content": "", "Overwrite": false}}}).to_string()).is_allow());
-        assert!(handle_hook("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "edit_file", "args": {"Path": fp, "Target": "important", "Replacement": "   "}}}).to_string()).is_deny());
+        assert!(handle_hook_with_log_dir("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "write_file", "args": {"Path": fp, "Content": ""}}}).to_string(), Some(&log_dir)).is_deny());
+        assert!(handle_hook_with_log_dir("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "write_file", "args": {"Path": fp, "Content": "", "Overwrite": false}}}).to_string(), Some(&log_dir)).is_allow());
+        assert!(handle_hook_with_log_dir("write", &serde_json::json!({"cwd": dir, "toolCall": {"name": "edit_file", "args": {"Path": fp, "Target": "important", "Replacement": "   "}}}).to_string(), Some(&log_dir)).is_deny());
         // send_input 3-engine check
-        assert!(handle_hook("send_input", &serde_json::json!({"cwd": dir, "toolCall": {"name": "manage_task", "args": {"Action": "send_input", "Input": "const fs=require('fs'); fs.rmSync('a')"}}}).to_string()).is_deny());
-        assert!(handle_hook("send_input", &serde_json::json!({"cwd": dir, "toolCall": {"name": "manage_task", "args": {"Action": "status"}}}).to_string()).is_allow());
+        assert!(handle_hook_with_log_dir("send_input", &serde_json::json!({"cwd": dir, "toolCall": {"name": "manage_task", "args": {"Action": "send_input", "Input": "const fs=require('fs'); fs.rmSync('a')"}}}).to_string(), Some(&log_dir)).is_deny());
+        assert!(handle_hook_with_log_dir("send_input", &serde_json::json!({"cwd": dir, "toolCall": {"name": "manage_task", "args": {"Action": "status"}}}).to_string(), Some(&log_dir)).is_allow());
         // workflow Script
-        assert!(handle_hook("workflow", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_workflow", "args": {"Script": "import os\nos.remove('x')"}}}).to_string()).is_deny());
+        assert!(handle_hook_with_log_dir("workflow", &serde_json::json!({"cwd": dir, "toolCall": {"name": "run_workflow", "args": {"Script": "import os\nos.remove('x')"}}}).to_string(), Some(&log_dir)).is_deny());
+        assert!(log_dir.join("guard.log").is_file());
     }
 }
