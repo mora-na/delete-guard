@@ -1,0 +1,54 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dg-macos-fs",
+    "crates/dg-core",
+    "crates/dg-paths",
+    "crates/dg-trash",
+    "crates/dg-lang-py",
+    "crates/dg-lang-js",
+    "crates/dg-lang-misc",
+    "crates/dg-shell",
+    "crates/dg-hook",
+    "crates/dg-cli",
+]
+
+[workspace.package]
+version = "4.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+
+[workspace.dependencies]
+dg-macos-fs = { path = "crates/dg-macos-fs" }
+dg-core = { path = "crates/dg-core" }
+dg-paths = { path = "crates/dg-paths" }
+dg-trash = { path = "crates/dg-trash" }
+dg-lang-py = { path = "crates/dg-lang-py" }
+dg-lang-js = { path = "crates/dg-lang-js" }
+dg-lang-misc = { path = "crates/dg-lang-misc" }
+dg-shell = { path = "crates/dg-shell" }
+dg-hook = { path = "crates/dg-hook" }
+
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+icu_normalizer = "2.4.0"
+icu_casemap = "2.4.0"
+phf = { version = "0.14.0", features = ["macros"] }
+
+# True AST parsers (Shell / Python / JS/TS)
+brush-parser = "0.5.0"
+rustpython-parser = { version = "0.4.0", features = ["location"] }
+oxc_parser = { version = "=0.158.0", default-features = false }
+oxc_allocator = "=0.158.0"
+oxc_span = "=0.158.0"
+oxc_ast = "=0.158.0"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

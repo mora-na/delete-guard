@@ -1,0 +1,12 @@
+[package]
+name = "dg-paths"
+description = "APFS Unicode NFC+casefold path normalization, dual-track state dirs, and minimal anti-footgun floor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+dg-macos-fs.workspace = true
+icu_normalizer.workspace = true
+icu_casemap.workspace = true

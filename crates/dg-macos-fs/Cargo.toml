@@ -1,0 +1,10 @@
+[package]
+name = "dg-macos-fs"
+description = "Safe macOS atomic filesystem and signal-shell primitives for delete-guard (zero unlink/rmdir)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+libc.workspace = true

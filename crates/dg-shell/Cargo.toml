@@ -1,0 +1,17 @@
+[package]
+name = "dg-shell"
+description = "Two-stage Zsh/POSIX shell AST analyzer with FlowState dataflow, wrapper stripping, and Git rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+brush-parser.workspace = true
+dg-core.workspace = true
+dg-lang-js.workspace = true
+dg-lang-misc.workspace = true
+dg-lang-py.workspace = true
+dg-macos-fs.workspace = true
+dg-paths.workspace = true
+phf.workspace = true

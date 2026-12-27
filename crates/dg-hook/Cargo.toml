@@ -1,0 +1,16 @@
+[package]
+name = "dg-hook"
+description = "Antigravity PreToolUse hook dispatcher (cmd/write/send_input/workflow) and rotating audit logger"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+dg-core.workspace = true
+dg-lang-js.workspace = true
+dg-lang-py.workspace = true
+dg-macos-fs.workspace = true
+dg-paths.workspace = true
+dg-shell.workspace = true
+serde_json.workspace = true

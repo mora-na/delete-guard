@@ -1,6 +1,6 @@
 {
   "name": "delete-guard",
   "displayName": "Local File Delete Guard",
-  "version": "3.0.0",
-  "description": "PreToolUse guard enforcing reversible-only deletion, non-empty file truncation, and destructive Git discards with structured [DG-*] safe alternatives and zero directory restrictions. Routes removals through safe-trash / safe-restore."
+  "version": "4.0.0",
+  "description": "Single-binary macOS Rust PreToolUse guard with true AST engines (Shell/Python/JS/TS) enforcing reversible-only deletion, non-empty file truncation, and destructive Git discards with structured [DG-*] safe alternatives and zero user-directory restrictions. Bundles atomic APFS safe-trash / safe-restore."
 }

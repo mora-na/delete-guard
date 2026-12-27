@@ -1,0 +1,21 @@
+[package]
+name = "dg-cli"
+description = "Single-binary multicall CLI for delete-guard v4.0.0 (hook, safe-trash, safe-restore, install, doctor)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "delete-guard"
+path = "src/main.rs"
+
+[dependencies]
+dg-core.workspace = true
+dg-hook.workspace = true
+dg-macos-fs.workspace = true
+dg-paths.workspace = true
+dg-shell.workspace = true
+dg-trash.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

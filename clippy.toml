@@ -1,0 +1,8 @@
+disallowed-methods = [
+    { path = "std::fs::remove_file", reason = "delete-guard enforces zero irreversible deletion; use dg_macos_fs::rename_excl to ~/.Trash" },
+    { path = "std::fs::remove_dir", reason = "delete-guard enforces zero irreversible deletion; use dg_macos_fs::rename_excl to ~/.Trash" },
+    { path = "std::fs::remove_dir_all", reason = "delete-guard enforces zero irreversible deletion; use dg_macos_fs::rename_excl to ~/.Trash" },
+    { path = "libc::unlink", reason = "delete-guard enforces zero unlink syscalls" },
+    { path = "libc::unlinkat", reason = "delete-guard enforces zero unlinkat syscalls" },
+    { path = "libc::rmdir", reason = "delete-guard enforces zero rmdir syscalls" },
+]

@@ -1,0 +1,12 @@
+[package]
+name = "dg-lang-py"
+description = "Python 3.12+ AST deletion and implicit truncation inspector powered by rustpython-parser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+dg-core.workspace = true
+phf.workspace = true
+rustpython-parser.workspace = true

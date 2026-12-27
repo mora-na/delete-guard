@@ -1,0 +1,13 @@
+[package]
+name = "dg-lang-misc"
+description = "Perl, Ruby, PHP, Swift, Awk, osascript, and sqlite3 deletion inspector with shared script exemptions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+dg-core.workspace = true
+dg-macos-fs.workspace = true
+dg-paths.workspace = true
+phf.workspace = true

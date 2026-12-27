@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh ./bin/run_guard.sh cmd",
+            "command": "./bin/delete-guard hook cmd || printf '{\"decision\":\"force_ask\",\"reason\":\"delete-guard fallback: guard binary missing or crashed; manual confirmation required\"}\\n'",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh ./bin/run_guard.sh write",
+            "command": "./bin/delete-guard hook write || printf '{\"decision\":\"force_ask\",\"reason\":\"delete-guard fallback: guard binary missing or crashed; manual confirmation required\"}\\n'",
             "timeout": 3
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh ./bin/run_guard.sh send_input",
+            "command": "./bin/delete-guard hook send_input || printf '{\"decision\":\"force_ask\",\"reason\":\"delete-guard fallback: guard binary missing or crashed; manual confirmation required\"}\\n'",
             "timeout": 3
           }
         ]
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh ./bin/run_guard.sh workflow",
+            "command": "./bin/delete-guard hook workflow || printf '{\"decision\":\"force_ask\",\"reason\":\"delete-guard fallback: guard binary missing or crashed; manual confirmation required\"}\\n'",
             "timeout": 3
           }
         ]
